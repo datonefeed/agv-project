@@ -1,0 +1,180 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   AGV ORCHESTRATOR — Tailwind theme layer
+   Design tokens live as CSS custom properties (the sim engine
+   emits `var(--…)` colour strings for inline styles + SVG), and
+   tailwind.config.js maps utility colours onto these same vars.
+   ============================================================ */
+
+@layer base {
+  :root {
+    /* Surfaces */
+    --bg: #e9eef5;
+    --bg-grad-1: #eef2f8;
+    --bg-grad-2: #e3e9f2;
+    --surface: #ffffff;
+    --surface-2: #f6f8fc;
+    --surface-3: #eef2f8;
+    --panel-head: #f9fbfe;
+
+    /* Ink */
+    --ink: #0d1626;
+    --ink-soft: #46566f;
+    --ink-faint: #8696ad;
+    --ink-ghost: #aeb9cb;
+
+    /* Lines */
+    --border: #dde4ee;
+    --border-2: #e8edf5;
+    --border-strong: #c9d3e2;
+
+    /* Brand */
+    --accent: #2563eb;
+    --accent-600: #1d4ed8;
+    --accent-soft: #e0ebff;
+    --accent-glow: rgba(37, 99, 235, .35);
+
+    /* Status */
+    --running: #11a36b;   --running-soft: #d6f3e6;
+    --idle: #8696ad;      --idle-soft: #e6ebf3;
+    --charging: #f59e0b;  --charging-soft: #fdedce;
+    --error: #e23d3d;     --error-soft: #fbdcdc;
+    --docking: #6366f1;   --docking-soft: #e3e3fc;
+    --warn: #ef7d22;
+
+    /* Map */
+    --track: #2b3a52;
+    --node-stroke: #5d6e88;
+    --grid: #d9e0ec;
+
+    /* Shadows (for inline-style use) */
+    --shadow-sm: 0 1px 2px rgba(16,32,64,.06), 0 1px 3px rgba(16,32,64,.05);
+    --shadow-md: 0 2px 6px rgba(16,32,64,.07), 0 8px 24px rgba(16,32,64,.07);
+    --shadow-lg: 0 12px 40px rgba(16,32,64,.16);
+    --shadow-pop: 0 10px 30px rgba(16,32,64,.20);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: var(--sans, 'IBM Plex Sans', system-ui, sans-serif);
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 700px at 75% -10%, var(--bg-grad-1), transparent),
+      linear-gradient(160deg, var(--bg-grad-1), var(--bg-grad-2));
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  #root { height: 100%; }
+  ::selection { background: var(--accent-soft); }
+
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-thumb { background: #c4cee0; border-radius: 6px; border: 2px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background: #aab6cc; background-clip: padding-box; }
+  ::-webkit-scrollbar-track { background: transparent; }
+}
+
+/* ============================================================
+   COMPONENT ATOMS — repeated widgets toggled by JS state classes
+   or carrying pseudo-elements. Composed entirely from Tailwind
+   utilities via @apply (the framework-recommended pattern).
+   ============================================================ */
+@layer components {
+  .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-feature-settings: "tnum" 1; }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  .eyebrow {
+    @apply text-ink-faint font-semibold uppercase;
+    font-size: 10.5px;
+    letter-spacing: .14em;
+  }
+
+  .panel { @apply bg-surface border border-line rounded-lg shadow-sm; }
+
+  /* ---- buttons ---- */
+  .btn {
+    @apply inline-flex items-center gap-[7px] px-[14px] py-2 rounded-md border border-line-strong
+           bg-surface text-ink-soft font-semibold whitespace-nowrap cursor-pointer;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    font-size: 13px;
+    transition: all .14s ease;
+  }
+  .btn:hover { @apply bg-surface-2 text-ink; border-color: #b3c0d6; }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { @apply bg-accent border-accent-600 text-white; box-shadow: 0 2px 8px var(--accent-glow); }
+  .btn.primary:hover { @apply bg-accent-600 text-white; }
+  .btn.danger { @apply text-white; background: var(--error); border-color: #c92f2f; }
+  .btn.danger:hover { background: #c92f2f; }
+  .btn.ghost { @apply bg-transparent border-transparent; }
+  .btn.ghost:hover { @apply bg-surface-3; }
+  .btn.sm { @apply px-[10px] py-[5px]; font-size: 12px; }
+  .btn:disabled { @apply cursor-not-allowed; opacity: .45; }
+
+  /* ---- chips & tags ---- */
+  .chip {
+    @apply inline-flex items-center gap-[6px] px-[9px] py-[3px] rounded-full
+           border border-line bg-surface-2 text-ink-soft font-semibold;
+    font-size: 11px;
+  }
+  .tag {
+    @apply px-[7px] py-[2px] rounded-[5px] font-semibold uppercase;
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 10.5px;
+    letter-spacing: .04em;
+  }
+
+  /* ---- segmented control ---- */
+  .seg { @apply inline-flex gap-[2px] p-[3px] rounded-[10px] border border-line bg-surface-3; }
+  .seg button {
+    @apply inline-flex items-center gap-[7px] px-[13px] py-[6px] rounded-[7px]
+           border-none bg-transparent text-ink-faint font-semibold cursor-pointer;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    font-size: 12.5px;
+    transition: all .13s;
+  }
+  .seg button:hover { @apply text-ink-soft; }
+  .seg button.on { @apply bg-surface text-ink shadow-sm; }
+
+  /* ---- status dot ---- */
+  .dot { @apply inline-block rounded-full shrink-0; width: 8px; height: 8px; }
+  @keyframes pulse-ring {
+    0%   { box-shadow: 0 0 0 0 var(--ring); }
+    70%  { box-shadow: 0 0 0 6px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+  .dot.live { animation: pulse-ring 1.8s infinite; }
+  .blink { animation: blink 1s steps(2, end) infinite; }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+  @keyframes dash-flow { to { stroke-dashoffset: -1000; } }
+
+  /* ---- battery meter ---- */
+  .bat { @apply rounded-full bg-surface-3 overflow-hidden relative; height: 7px; }
+  .bat > i { @apply block h-full rounded-full; transition: width .4s ease; }
+
+  /* ---- scroll container ---- */
+  .scroll-y { @apply overflow-y-auto overflow-x-hidden; }
+
+  /* ---- toggle switch (designer) ---- */
+  .ptoggle {
+    @apply flex items-center gap-[10px] w-full rounded-md border border-line
+           bg-surface-2 text-ink-soft font-semibold cursor-pointer mb-[9px] px-[11px] py-[9px];
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    font-size: 12.5px;
+    transition: all .12s;
+  }
+  .ptoggle .knob { @apply relative shrink-0 rounded-full; width: 32px; height: 18px; background: var(--border-strong); transition: all .16s; }
+  .ptoggle .knob::after { content: ""; @apply absolute rounded-full bg-white shadow-sm; top: 2px; left: 2px; width: 14px; height: 14px; transition: all .16s; }
+  .ptoggle.on { @apply text-accent bg-accent-soft; border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+  .ptoggle.on .knob { background: var(--accent); }
+  .ptoggle.on .knob::after { left: 16px; }
+
+  /* ---- colour swatch (designer) ---- */
+  .swatch { @apply rounded-[8px] cursor-pointer; width: 28px; height: 28px; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--border); transition: transform .12s; }
+  .swatch:hover { transform: scale(1.08); }
+  .swatch.on { box-shadow: 0 0 0 2px var(--ink); }
+}
